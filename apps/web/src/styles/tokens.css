@@ -1,0 +1,79 @@
+:root {
+  /* Surfaces */
+  --color-bone: #ebebea;
+  --color-bone-rgb: 235 235 234;
+  --color-surface: #f7f7f6;
+  --color-surface-rgb: 247 247 246;
+  --color-sunken: #e2e1de;
+  --color-sunken-rgb: 226 225 222;
+
+  /* Lines and controls */
+  --color-line: #cfcdc7;
+  --color-line-rgb: 207 205 199;
+  --color-control: #85827c;
+  --color-control-rgb: 133 130 124;
+
+  /* Text */
+  --color-ink: #0d0d0d;
+  --color-ink-rgb: 13 13 13;
+  --color-muted: #5e5c57;
+  --color-muted-rgb: 94 92 87;
+  --color-subtle: #6b6863;
+  --color-subtle-rgb: 107 104 99;
+
+  /* Vermilion accent */
+  --color-accent-soft: #fbf0ed;
+  --color-accent-soft-rgb: 251 240 237;
+  --color-accent-line: #f6dfda;
+  --color-accent-line-rgb: 246 223 218;
+  --color-accent-border: #edc0b7;
+  --color-accent-border-rgb: 237 192 183;
+  --color-accent-mid: #e59687;
+  --color-accent-mid-rgb: 229 150 135;
+  --color-accent-hover: #e26450;
+  --color-accent-hover-rgb: 226 100 80;
+  --color-accent: #e23d28;
+  --color-accent-rgb: 226 61 40;
+  --color-accent-strong: #c83220;
+  --color-accent-strong-rgb: 200 50 32;
+  --color-accent-deep: #a9291b;
+  --color-accent-deep-rgb: 169 41 27;
+  --color-accent-darkest: #872317;
+  --color-accent-darkest-rgb: 135 35 23;
+
+  /* Pending / ochre */
+  --color-pending-bg: #f6f1e6;
+  --color-pending-bg-rgb: 246 241 230;
+  --color-pending-line: #ece1ca;
+  --color-pending-line-rgb: 236 225 202;
+  --color-pending: #7a5200;
+  --color-pending-rgb: 122 82 0;
+  --color-pending-strong: #5f4000;
+  --color-pending-strong-rgb: 95 64 0;
+
+  /* Complete / moss */
+  --color-complete-bg: #eef2ed;
+  --color-complete-bg-rgb: 238 242 237;
+  --color-complete-line: #dde8dc;
+  --color-complete-line-rgb: 221 232 220;
+  --color-complete: #3d5c3f;
+  --color-complete-rgb: 61 92 63;
+  --color-complete-strong: #2e472f;
+  --color-complete-strong-rgb: 46 71 47;
+
+  /* Type */
+  --font-display: var(--font-fraunces), Georgia, 'Times New Roman', serif;
+  --font-ui: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Shape and depth */
+  --radius-control: 0px;
+  --radius-surface: 0px;
+  --shadow-overlay: 0 10px 28px rgb(13 13 13 / 0.14);
+  --focus-ring: #e23d28;
+
+  /* Spacing rhythm: 4px base, 16px component, 36px section */
+  --space-1: 4px;
+  --space-4: 16px;
+  --space-9: 36px;
+}

@@ -1,0 +1,275 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  COLLECTION_CENTRE
+  SHELTER
+  VOLUNTEER
+}
+
+enum OrganisationType {
+  COLLECTION_CENTRE
+  SHELTER
+}
+
+enum ItemType {
+  BLANKET
+  JACKET
+  SWEATER
+  SLEEPING_BAG
+  THERMAL_WEAR
+  SOCKS
+  GLOVES
+  HAT
+  OTHER
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ALLOCATED
+  FULFILLED
+  CANCELLED
+}
+
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+  CRITICAL
+}
+
+enum DeliveryStatus {
+  AVAILABLE
+  CLAIMED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id             String       @id @default(uuid()) @db.Uuid
+  email          String       @unique
+  passwordHash   String
+  fullName       String
+  phone          String?
+  role           Role
+  organisationId String?      @db.Uuid
+  organisation   Organisation? @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  sessions         Session[]
+  auditLogs        AuditLog[]       @relation("AuditActor")
+  requestsMade     Request[]        @relation("RequestedBy")
+  requestDecisions Request[]        @relation("RequestDecidedBy")
+  allocations      Allocation[]     @relation("AllocationCreatedBy")
+  deliveries       Delivery[]       @relation("DeliveryClaimedBy")
+  deliveryEvents   DeliveryEvent[]  @relation("DeliveryEventActor")
+
+  @@index([organisationId])
+  @@index([role])
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  userAgent String?
+  ipAddress String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Organisation {
+  id           String           @id @default(uuid()) @db.Uuid
+  name         String
+  type         OrganisationType
+  contactName  String
+  contactEmail String
+  contactPhone String
+  addressLine1 String
+  addressLine2 String?
+  city         String
+  region       String?
+  postcode     String
+  country      String           @default("United Kingdom")
+  latitude     Float?
+  longitude    Float?
+  logoKey      String?
+  logoMimeType String?
+  isActive     Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  users                   User[]
+  inventoryItems          InventoryItem[]
+  requests                Request[]     @relation("RequestingOrganisation")
+  allocations             Allocation[]  @relation("AllocationSourceOrg")
+  pickups                 Delivery[]    @relation("PickupOrganisation")
+  destinations            Delivery[]    @relation("DestinationOrganisation")
+
+  @@index([type])
+  @@index([city])
+}
+
+model InventoryItem {
+  id                String   @id @default(uuid()) @db.Uuid
+  organisationId    String   @db.Uuid
+  organisation      Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  itemType          ItemType
+  variant           String   @default("")
+  description       String?
+  totalQuantity     Int
+  reservedQuantity  Int      @default(0)
+  lowStockThreshold Int      @default(5)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  allocations Allocation[]
+
+  @@unique([organisationId, itemType, variant])
+  @@index([organisationId])
+  @@index([itemType])
+}
+
+model Request {
+  id             String        @id @default(uuid()) @db.Uuid
+  reference      String        @unique
+  organisationId String        @db.Uuid
+  organisation   Organisation  @relation("RequestingOrganisation", fields: [organisationId], references: [id], onDelete: Restrict)
+  requestedById  String        @db.Uuid
+  requestedBy    User          @relation("RequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  status         RequestStatus @default(PENDING)
+  priority       Priority      @default(NORMAL)
+  neededBy       DateTime?
+  notes          String?
+  decisionNotes  String?
+  decidedById    String?       @db.Uuid
+  decidedBy      User?         @relation("RequestDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt      DateTime?
+  allocatedAt    DateTime?
+  fulfilledAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  items       RequestItem[]
+  allocations Allocation[]
+
+  @@index([organisationId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model RequestItem {
+  id                String   @id @default(uuid()) @db.Uuid
+  requestId         String   @db.Uuid
+  request           Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  itemType          ItemType
+  quantity          Int
+  allocatedQuantity Int      @default(0)
+
+  allocations Allocation[]
+
+  @@index([requestId])
+}
+
+model Allocation {
+  id              String       @id @default(uuid()) @db.Uuid
+  requestId       String       @db.Uuid
+  request         Request      @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  requestItemId   String       @db.Uuid
+  requestItem     RequestItem  @relation(fields: [requestItemId], references: [id], onDelete: Cascade)
+  inventoryItemId String       @db.Uuid
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Restrict)
+  organisationId  String       @db.Uuid
+  organisation    Organisation @relation("AllocationSourceOrg", fields: [organisationId], references: [id], onDelete: Restrict)
+  quantity        Int
+  createdById     String       @db.Uuid
+  createdBy       User         @relation("AllocationCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  releasedAt      DateTime?
+  createdAt       DateTime     @default(now())
+
+  delivery Delivery?
+
+  @@index([requestId])
+  @@index([requestItemId])
+  @@index([inventoryItemId])
+  @@index([organisationId])
+}
+
+model Delivery {
+  id                      String         @id @default(uuid()) @db.Uuid
+  reference               String         @unique
+  allocationId            String         @unique @db.Uuid
+  allocation              Allocation     @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+  pickupOrganisationId    String         @db.Uuid
+  pickupOrganisation      Organisation   @relation("PickupOrganisation", fields: [pickupOrganisationId], references: [id], onDelete: Restrict)
+  destinationOrganisationId String       @db.Uuid
+  destinationOrganisation Organisation   @relation("DestinationOrganisation", fields: [destinationOrganisationId], references: [id], onDelete: Restrict)
+  status                  DeliveryStatus @default(AVAILABLE)
+  claimedById             String?        @db.Uuid
+  claimedBy               User?          @relation("DeliveryClaimedBy", fields: [claimedById], references: [id], onDelete: SetNull)
+  claimedAt               DateTime?
+  pickedUpAt              DateTime?
+  inTransitAt             DateTime?
+  deliveredAt             DateTime?
+  cancelledAt             DateTime?
+  cancellationReason      String?
+  notes                   String?
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+
+  events DeliveryEvent[]
+
+  @@index([status])
+  @@index([claimedById])
+  @@index([pickupOrganisationId])
+  @@index([destinationOrganisationId])
+  @@index([createdAt])
+}
+
+model DeliveryEvent {
+  id         String         @id @default(uuid()) @db.Uuid
+  deliveryId String         @db.Uuid
+  delivery   Delivery       @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  status     DeliveryStatus
+  actorId    String         @db.Uuid
+  actor      User           @relation("DeliveryEventActor", fields: [actorId], references: [id], onDelete: Restrict)
+  note       String?
+  createdAt  DateTime       @default(now())
+
+  @@index([deliveryId])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([action])
+}

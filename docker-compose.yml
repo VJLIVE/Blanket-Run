@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: blanket-run-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: blanket
+      POSTGRES_PASSWORD: blanket
+      POSTGRES_DB: blanket_run
+    ports:
+      - "5433:5432"
+    volumes:
+      - blanket_run_data:/var/lib/postgresql/data
+      - ./infra/docker/init-test-db.sql:/docker-entrypoint-initdb.d/01-init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blanket -d blanket_run"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  blanket_run_data:

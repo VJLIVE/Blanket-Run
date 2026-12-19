@@ -1,0 +1,26 @@
+{
+  "name": "blanket-run",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Winter relief coordination platform connecting collection centres, shelters, volunteers and administrators.",
+  "scripts": {
+    "install:all": "npm install --prefix apps/api && npm install --prefix apps/web",
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm --prefix apps/api run dev\" \"npm --prefix apps/web run dev\"",
+    "build": "npm --prefix apps/api run build && npm --prefix apps/web run build",
+    "lint": "npm --prefix apps/api run lint && npm --prefix apps/web run lint",
+    "typecheck": "npm --prefix apps/api run typecheck && npm --prefix apps/web run typecheck",
+    "test": "npm --prefix apps/api run test && npm --prefix apps/api run test:e2e",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:migrate": "npm --prefix apps/api run prisma:migrate",
+    "db:deploy": "npm --prefix apps/api run prisma:deploy",
+    "db:seed": "npm --prefix apps/api run prisma:seed",
+    "db:reset": "npm --prefix apps/api run prisma:reset"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

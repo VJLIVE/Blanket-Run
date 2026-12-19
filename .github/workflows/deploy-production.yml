@@ -1,0 +1,242 @@
+name: Deploy production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    uses: ./.github/workflows/reusable-ci.yml
+
+  deploy:
+    name: Deploy AWS production
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: blanket-run-production-${{ github.run_id }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        env:
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+        run: |
+          aws ecr get-login-password --region "${{ vars.AWS_REGION }}" \
+            | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+
+      - name: Build and push immutable API image
+        env:
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+          ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+        run: |
+          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:${GITHUB_SHA}"
+          docker build --platform linux/amd64 \
+            -t "$IMAGE" \
+            -f apps/api/Dockerfile apps/api
+          docker push "$IMAGE"
+
+      - name: Register API task definition for this SHA
+        id: api-task
+        env:
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+          ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+          API_TASK_DEFINITION: ${{ vars.API_TASK_DEFINITION }}
+        run: |
+          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:${GITHUB_SHA}"
+          aws ecs describe-task-definition \
+            --task-definition "$API_TASK_DEFINITION" \
+            --query taskDefinition > api-task-def.json
+
+          jq --arg image "$IMAGE" '
+            del(
+              .taskDefinitionArn,
+              .revision,
+              .status,
+              .requiresAttributes,
+              .compatibilities,
+              .registeredAt,
+              .registeredBy,
+              .deregisteredAt
+            )
+            | .containerDefinitions[0].image = $image
+          ' api-task-def.json > api-task-def.new.json
+
+          API_TASK_DEF_ARN=$(aws ecs register-task-definition \
+            --cli-input-json file://api-task-def.new.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)
+
+          echo "task_definition=$API_TASK_DEF_ARN" >> "$GITHUB_OUTPUT"
+
+      - name: Register migration task definition for this SHA
+        id: migration-task
+        env:
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+          ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+          MIGRATION_TASK_DEFINITION: ${{ vars.MIGRATION_TASK_DEFINITION }}
+        run: |
+          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:${GITHUB_SHA}"
+          aws ecs describe-task-definition \
+            --task-definition "$MIGRATION_TASK_DEFINITION" \
+            --query taskDefinition > migration-task-def.json
+
+          jq --arg image "$IMAGE" '
+            del(
+              .taskDefinitionArn,
+              .revision,
+              .status,
+              .requiresAttributes,
+              .compatibilities,
+              .registeredAt,
+              .registeredBy,
+              .deregisteredAt
+            )
+            | .containerDefinitions[0].image = $image
+          ' migration-task-def.json > migration-task-def.new.json
+
+          MIGRATION_TASK_DEF_ARN=$(aws ecs register-task-definition \
+            --cli-input-json file://migration-task-def.new.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)
+
+          echo "task_definition=$MIGRATION_TASK_DEF_ARN" >> "$GITHUB_OUTPUT"
+
+      - name: Run database migrations as a one-off task
+        env:
+          CLUSTER: ${{ vars.ECS_CLUSTER }}
+          MIGRATION_TASK_DEF: ${{ steps.migration-task.outputs.task_definition }}
+          PUBLIC_SUBNET_IDS: ${{ vars.PUBLIC_SUBNET_IDS }}
+          API_SECURITY_GROUP_ID: ${{ vars.API_SECURITY_GROUP_ID }}
+        run: |
+          NETWORK_CONFIG=$(jq -cn \
+            --arg subnets "$PUBLIC_SUBNET_IDS" \
+            --arg sg "$API_SECURITY_GROUP_ID" \
+            '{awsvpcConfiguration:{subnets:($subnets|split(",")),securityGroups:[$sg],assignPublicIp:"ENABLED"}}')
+
+          TASK_ARN=$(aws ecs run-task \
+            --cluster "$CLUSTER" \
+            --task-definition "$MIGRATION_TASK_DEF" \
+            --launch-type FARGATE \
+            --network-configuration "$NETWORK_CONFIG" \
+            --query 'tasks[0].taskArn' \
+            --output text)
+
+          aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$TASK_ARN"
+
+          EXIT_CODE=$(aws ecs describe-tasks \
+            --cluster "$CLUSTER" \
+            --tasks "$TASK_ARN" \
+            --query 'tasks[0].containers[0].exitCode' \
+            --output text)
+
+          if [ "$EXIT_CODE" != "0" ]; then
+            echo "Migration task failed with exit code: $EXIT_CODE" >&2
+            aws ecs describe-tasks \
+              --cluster "$CLUSTER" \
+              --tasks "$TASK_ARN" \
+              --query 'tasks[0].{stoppedReason:stoppedReason,containers:containers[].{name:name,reason:reason,exitCode:exitCode}}' \
+              --output json >&2
+            exit 1
+          fi
+
+          echo "Migration task completed successfully."
+
+      - name: Deploy API task definition
+        env:
+          CLUSTER: ${{ vars.ECS_CLUSTER }}
+          SERVICE: ${{ vars.ECS_SERVICE }}
+          API_TASK_DEF: ${{ steps.api-task.outputs.task_definition }}
+        run: |
+          aws ecs update-service \
+            --cluster "$CLUSTER" \
+            --service "$SERVICE" \
+            --task-definition "$API_TASK_DEF" \
+            --force-new-deployment \
+            --no-cli-pager
+          aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"
+
+      - name: Check production API health
+        env:
+          HEALTH_URL: ${{ vars.PRODUCTION_API_HEALTH_URL }}
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "PRODUCTION_API_HEALTH_URL repository variable is not configured" >&2
+            exit 1
+          fi
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$HEALTH_URL" > /dev/null; then
+              echo "Production API is healthy"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Production API health check failed" >&2
+          exit 1
+
+      - name: Trigger Amplify frontend release
+        id: amplify
+        env:
+          AMPLIFY_APP_ID: ${{ vars.AMPLIFY_APP_ID }}
+          AMPLIFY_BRANCH: ${{ vars.AMPLIFY_BRANCH }}
+        run: |
+          JOB_ID=$(aws amplify start-job \
+            --app-id "$AMPLIFY_APP_ID" \
+            --branch-name "$AMPLIFY_BRANCH" \
+            --job-type RELEASE \
+            --query 'jobSummary.jobId' \
+            --output text)
+          echo "job_id=$JOB_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for Amplify release
+        env:
+          AMPLIFY_APP_ID: ${{ vars.AMPLIFY_APP_ID }}
+          AMPLIFY_BRANCH: ${{ vars.AMPLIFY_BRANCH }}
+          JOB_ID: ${{ steps.amplify.outputs.job_id }}
+        run: |
+          for attempt in $(seq 1 40); do
+            STATUS=$(aws amplify get-job \
+              --app-id "$AMPLIFY_APP_ID" \
+              --branch-name "$AMPLIFY_BRANCH" \
+              --job-id "$JOB_ID" \
+              --query 'job.summary.status' \
+              --output text)
+            echo "Amplify job status: $STATUS"
+            case "$STATUS" in
+              SUCCEED) exit 0 ;;
+              FAILED|CANCELLED|CANCELLING) echo "Amplify release failed" >&2; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "Amplify release did not finish in time" >&2
+          exit 1
+
+      - name: Check production web health
+        env:
+          WEB_URL: ${{ vars.PRODUCTION_WEB_URL }}
+        run: |
+          for attempt in $(seq 1 20); do
+            if curl -fsS "$WEB_URL" > /dev/null; then
+              echo "Production web app responded"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Production web app health check failed" >&2
+          exit 1

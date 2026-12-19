@@ -1,0 +1,91 @@
+name: Deploy staging
+
+on:
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    uses: ./.github/workflows/reusable-ci.yml
+
+  deploy-backend:
+    name: Deploy Render API
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL secret is not configured" >&2
+            exit 1
+          fi
+          curl --fail-with-body -sS -X POST "$RENDER_DEPLOY_HOOK_URL"
+
+      - name: Wait for staging API health
+        env:
+          HEALTH_URL: ${{ vars.STAGING_API_HEALTH_URL }}
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "STAGING_API_HEALTH_URL repository variable is not configured" >&2
+            exit 1
+          fi
+          for attempt in $(seq 1 40); do
+            if curl -fsS "$HEALTH_URL" > /dev/null; then
+              echo "Staging API is healthy (attempt $attempt)"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Staging API did not become healthy within 10 minutes" >&2
+          exit 1
+
+  deploy-frontend:
+    name: Deploy Vercel web
+    needs: deploy-backend
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "VERCEL_TOKEN secret is not configured" >&2
+            exit 1
+          fi
+          npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" --cwd apps/web
+
+      - name: Wait for staging web health
+        env:
+          WEB_URL: ${{ vars.STAGING_WEB_URL }}
+        run: |
+          if [ -z "$WEB_URL" ]; then
+            echo "STAGING_WEB_URL repository variable is not configured" >&2
+            exit 1
+          fi
+          for attempt in $(seq 1 20); do
+            if curl -fsS "$WEB_URL" > /dev/null; then
+              echo "Staging web app responded (attempt $attempt)"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Staging web app did not respond" >&2
+          exit 1

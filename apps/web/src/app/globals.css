@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink;
+    font-feature-settings: 'kern';
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h3,
+  h4 {
+    @apply font-sans font-semibold text-ink;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  dialog::backdrop {
+    background: rgb(13 13 13 / 0.32);
+  }
+}
+
+@layer components {
+  .table-heading {
+    @apply whitespace-nowrap border-b border-line px-3 pb-2 text-left text-label font-medium text-muted first:pl-0 last:pr-0;
+  }
+
+  .table-cell {
+    @apply px-3 py-3 align-top text-body text-ink first:pl-0 last:pr-0;
+  }
+
+  .field-base {
+    @apply w-full border border-control bg-surface px-3 py-2.5 text-base text-ink transition placeholder:text-subtle hover:border-ink focus:border-ink disabled:cursor-not-allowed disabled:bg-sunken/50 disabled:text-subtle sm:text-sm;
+  }
+
+  .field-base[aria-invalid='true'] {
+    @apply border-vermilion-500;
+  }
+  .data-number {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label-caps {
+    @apply text-label font-medium text-muted;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (pointer: coarse) {
+  [data-size='sm'],
+  [data-size='md'] {
+    min-height: 2.75rem;
+  }
+}

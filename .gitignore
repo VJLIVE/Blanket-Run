@@ -1,0 +1,94 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Environment and secrets (all locations)
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+!.env.*.example
+!.env.test.example
+.envrc
+.direnv/
+secrets/
+secrets.*
+*.secret
+*.secrets
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+.aws/
+
+# Runtime uploads
+uploads/
+**/uploads/
+apps/api/uploads/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local agent/tooling state
+.commandcode/*
+!.commandcode/design/
+!.commandcode/design/**
+
+# Testing
+apps/api/test/.tmp/
+
+# Terraform and deployment state
+.terraform/
+**/.terraform/
+.terraformrc
+terraform.rc
+infra/terraform/**/.terraform/
+infra/terraform/**/*.tfstate
+infra/terraform/**/*.tfstate.*
+infra/terraform/**/*.tfstate.lock.info
+infra/terraform/**/*.tfplan
+infra/terraform/**/tfplan
+infra/terraform/**/plan.txt
+infra/terraform/**/crash.log
+*.tfstate
+*.tfstate.*
+*.tfstate.lock.info
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+!*.tfvars.json.example
+.vercel/
+**/.vercel/
+amplify/.config/
+amplify_outputs.json
+api-task-def.json
+api-task-def.new.json
+migration-task-def.json
+migration-task-def.new.json
+ecr-images.json
+.netrc
+_netrc
+.npmrc
+.docker/config.json
