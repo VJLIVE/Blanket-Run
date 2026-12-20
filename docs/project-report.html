@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Blanket Run — Project report</title>
+    <title>Blanket Run - Project report</title>
     <style>
       :root {
         --bone: #ebebea;
@@ -315,11 +315,11 @@
           <div class="stack">
             <h3>Technology choices</h3>
             <ul class="clean">
-              <li><strong>Next.js 15 / React 19 / Tailwind</strong> — App Router, public and product surfaces, small client bundles.</li>
-              <li><strong>NestJS 11</strong> — explicit modules, guards, DTO validation, Swagger, structured request logging.</li>
-              <li><strong>PostgreSQL 16 + Prisma 6</strong> — typed schema and migrations, with raw SQL only where locking needs it.</li>
-              <li><strong>Docker + ECS Fargate</strong> — one reproducible API image; migrations run at container start.</li>
-              <li><strong>Terraform + GitHub Actions OIDC</strong> — production infrastructure as code, no long-lived AWS keys.</li>
+              <li><strong>Next.js 15 / React 19 / Tailwind</strong> - App Router, public and product surfaces, small client bundles.</li>
+              <li><strong>NestJS 11</strong> - explicit modules, guards, DTO validation, Swagger, structured request logging.</li>
+              <li><strong>PostgreSQL 16 + Prisma 6</strong> - typed schema and migrations, with raw SQL only where locking needs it.</li>
+              <li><strong>Docker + ECS Fargate</strong> - one reproducible API image; migrations run at container start.</li>
+              <li><strong>Terraform + GitHub Actions OIDC</strong> - production infrastructure as code, no long-lived AWS keys.</li>
             </ul>
           </div>
           <div class="stack">
@@ -346,7 +346,7 @@
 
         <div class="two-col">
           <div class="stack">
-            <h3>Volunteer claim — one owner</h3>
+            <h3>Volunteer claim - one owner</h3>
             <p>A claim is one conditional update inside a transaction:</p>
             <pre><code>UPDATE "Delivery"
 SET status = 'CLAIMED', "claimedById" = $user, "claimedAt" = now()
@@ -354,7 +354,7 @@ WHERE id = $deliveryId AND status = 'AVAILABLE';</code></pre>
             <p>PostgreSQL serialises writers on the row. Exactly one update matches <code>AVAILABLE</code>; every other request updates zero rows and receives a conflict with the current status. The claim event and audit entry are written in the same transaction.</p>
           </div>
           <div class="stack">
-            <h3>Allocation — no overselling</h3>
+            <h3>Allocation - no overselling</h3>
             <p>An allocation locks the request, locks inventory rows in deterministic order, checks every shortage, then reserves each line with a conditional update. The whole request is filled or none of it is.</p>
             <div class="flow" aria-label="Request lifecycle">
               <span class="step">Waiting for review</span><span class="arrow-small">→</span><span class="step">Approved</span><span class="arrow-small">→</span><span class="step">Supplies confirmed</span><span class="arrow-small">→</span><span class="step">Completed</span>
@@ -668,12 +668,12 @@ terraform apply tfplan</code></pre>
           </div>
         </div>
         <div class="checklist">
-          <div><strong>README.md</strong> — architecture, local setup, API, concurrency, environments, security.</div>
-          <div><strong>infra/terraform/README.md</strong> — AWS plan, apply, outputs and cost notes.</div>
-          <div><strong>infra/cloudflare/README.md</strong> — DNS, TLS, WAF, cache and origin notes.</div>
-          <div><strong>.commandcode/design/design-system.md</strong> — tokens, type, components, photography and voice.</div>
-          <div><strong>docs/openapi.json</strong> — committed API specification; Swagger at <code>/docs</code>.</div>
-          <div><strong>ATTRIBUTION.md</strong> — licences and credits for the documentary photography.</div>
+          <div><strong>README.md</strong> - architecture, local setup, API, concurrency, environments, security.</div>
+          <div><strong>infra/terraform/README.md</strong> - AWS plan, apply, outputs and cost notes.</div>
+          <div><strong>infra/cloudflare/README.md</strong> - DNS, TLS, WAF, cache and origin notes.</div>
+          <div><strong>.commandcode/design/design-system.md</strong> - tokens, type, components, photography and voice.</div>
+          <div><strong>docs/openapi.json</strong> - committed API specification; Swagger at <code>/docs</code>.</div>
+          <div><strong>ATTRIBUTION.md</strong> - licences and credits for the documentary photography.</div>
         </div>
       </section>
     </main>

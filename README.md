@@ -10,7 +10,7 @@ Prisma migrations and seed data, automated authorization/inventory/concurrency t
 staging deployment configuration, and production Terraform plus CI/CD.
 
 > **Status:** working and tested locally against PostgreSQL. Staging deployment files
-> and production infrastructure are prepared but **not provisioned** — deploying or
+> and production infrastructure are prepared but **not provisioned** - deploying or
 > applying Terraform requires your cloud accounts and (for production) plan approval.
 
 ---
@@ -290,7 +290,7 @@ Reference numbers (`REQ-2026-AB12CD`, `DEL-2026-...`) are unique.
 
 This is a core acceptance criterion, so it is implemented at the database boundary.
 
-### Volunteer claim — exactly one winner
+### Volunteer claim - exactly one winner
 
 `POST /api/v1/deliveries/:id/claim` performs a single conditional update inside a
 transaction:
@@ -306,7 +306,7 @@ PostgreSQL serialises concurrent writers on the row. Exactly one update matches
 **409 Conflict** with `DELIVERY_ALREADY_CLAIMED` and the current status. The claim event
 and audit log are written in the same transaction. There are no in-memory locks.
 
-### Allocation — no overselling
+### Allocation - no overselling
 
 `POST /api/v1/allocations/request/:requestId` runs one interactive transaction:
 
@@ -342,7 +342,7 @@ request fulfilment.
 
 `apps/api/test/requests-allocations.e2e-spec.ts` runs two concurrent allocations against
 10 available units and asserts exactly one succeeds, one gets 409, and reserved stock is
-8 with 2 left — never over-allocated. A rollback test asserts a failed allocation leaves
+8 with 2 left - never over-allocated. A rollback test asserts a failed allocation leaves
 zero reservations, allocations and deliveries.
 
 ---
@@ -515,7 +515,7 @@ Follow [`infra/terraform/README.md`](infra/terraform/README.md) and the correcte
    SHA-pinned API and migration task definitions, runs `prisma migrate deploy`
    as a one-off Fargate task, updates the ECS service, waits for the ALB health
    check, triggers Amplify, and checks the web URL. AWS authentication uses
-   GitHub OIDC — no long-lived AWS keys.
+   GitHub OIDC - no long-lived AWS keys.
 7. Seed production only as a deliberate one-off task with a unique
    `SEED_ADMIN_PASSWORD`; never run the seed on live data.
 

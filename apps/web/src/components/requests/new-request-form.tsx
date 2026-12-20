@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import type { ItemType, Priority } from '@/lib/types';
 import { api, errorMessage } from '@/lib/api';
@@ -29,6 +29,12 @@ export function NewRequestForm({ onCreated }: { onCreated: () => void }) {
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (window.location.hash === '#new-request') {
+      setOpen(true);
+    }
+  }, []);
 
   const updateLine = (key: number, patch: Partial<RequestLine>) => {
     setLines((current) => current.map((line) => (line.key === key ? { ...line, ...patch } : line)));
@@ -82,7 +88,10 @@ export function NewRequestForm({ onCreated }: { onCreated: () => void }) {
 
   if (!open) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
+      <div
+        id="new-request"
+        className="flex flex-wrap items-center justify-between gap-3 border-y border-line py-4 scroll-mt-24"
+      >
         <div>
           <h2 className="font-sans text-title-sm font-semibold leading-tight text-ink">
             Need winter supplies?
@@ -101,10 +110,10 @@ export function NewRequestForm({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <section className="border-t border-line pt-4">
+    <section id="new-request" className="scroll-mt-24 border-t border-line pt-4" aria-labelledby="new-request-heading">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-sans text-title-sm font-semibold leading-tight text-ink">
+          <h2 id="new-request-heading" className="font-sans text-title-sm font-semibold leading-tight text-ink">
             Ask for supplies
           </h2>
           <p className="mt-1 text-meta text-muted">

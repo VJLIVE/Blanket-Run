@@ -26,10 +26,10 @@ comfortable two months.
 
 Do not run these without explicit approval:
 
-- `terraform apply` — creates billable AWS resources
-- `terraform destroy` — deletes the database and infrastructure
-- `npx --yes tsx prisma/seed.ts` — deletes and recreates demo data
-- `aws s3 rm` / `aws ecr batch-delete-image` — destructive cleanup
+- `terraform apply` - creates billable AWS resources
+- `terraform destroy` - deletes the database and infrastructure
+- `npx --yes tsx prisma/seed.ts` - deletes and recreates demo data
+- `aws s3 rm` / `aws ecr batch-delete-image` - destructive cleanup
 - deleting the Amplify app or Cloudflare records
 
 The commands below are written for PowerShell on Windows.
@@ -215,7 +215,7 @@ still the simplest path.
 
 ---
 
-## 6. Plan — approval gate
+## 6. Plan - approval gate
 
 ```powershell
 cd infra/terraform
@@ -247,7 +247,7 @@ Check the plan for:
 
 ---
 
-## 7. Apply — approval gate
+## 7. Apply - approval gate
 
 ```powershell
 terraform apply tfplan
@@ -311,7 +311,7 @@ The Docker build context is `apps/api`, not the repository root.
 
 ---
 
-## 9. Seed — approval gate and destructive
+## 9. Seed - approval gate and destructive
 
 The production image runs `npm ci --omit=dev`; `tsx` is a dev dependency and is
 not present in the runtime image. **`npm run db:seed` will fail in the
@@ -567,7 +567,7 @@ aws ecs wait services-stable `
 
 ---
 
-## 16. Destroy — approval gate
+## 16. Destroy - approval gate
 
 The Terraform module uses:
 
@@ -579,7 +579,7 @@ Therefore `terraform destroy` will fail unless you first remove images/objects
 and use the demo flags.
 
 ```powershell
-# DESTRUCTIVE — explicit approval required
+# DESTRUCTIVE - explicit approval required
 aws ecr list-images `
   --repository-name blanket-run-prod-api `
   --query 'imageIds' `

@@ -157,7 +157,7 @@ export function OrganisationProfile() {
 
       <section className="border-t border-line pt-4">
         <div className="flex flex-wrap items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center overflow-hidden border border-line bg-surface text-lg font-semibold text-ink">
+          <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-control border border-line bg-surface text-lg font-semibold text-forest-700">
             {organisation.logoUrl ? (
               <Image
                 src={organisation.logoUrl}
@@ -179,9 +179,17 @@ export function OrganisationProfile() {
             </p>
           </div>
           <div>
+            <input
+              id="organisation-logo"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="peer sr-only"
+              onChange={uploadLogo}
+              disabled={uploading}
+            />
             <label
               htmlFor="organisation-logo"
-              className="inline-flex h-10 cursor-pointer items-center gap-2 border border-ink px-3 text-meta font-medium text-ink transition-colors hover:bg-ink hover:text-bone"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-line bg-surface px-3 text-meta font-bold text-forest-700 transition-colors hover:border-forest-600 hover:bg-forest-50 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-vermilion-500"
             >
               {uploading ? (
                 <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
@@ -190,14 +198,6 @@ export function OrganisationProfile() {
               )}
               {uploading ? 'Uploading…' : 'Change logo'}
             </label>
-            <input
-              id="organisation-logo"
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="sr-only"
-              onChange={uploadLogo}
-              disabled={uploading}
-            />
             <p className="mt-1 text-label text-subtle">PNG, JPEG or WebP, up to 2 MB</p>
           </div>
         </div>

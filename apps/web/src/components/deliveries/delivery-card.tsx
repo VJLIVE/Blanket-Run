@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { Delivery, DeliveryStatus } from '@/lib/types';
 import { formatDateTime, itemLabel, relativeTimeCompact, deliveryStatusLabel } from '@/lib/format';
 import { api, errorMessage } from '@/lib/api';
+import { deliveryStatusHint } from '@/lib/status-copy';
 import { useToast } from '@/components/toast';
 import {
   Alert,
@@ -119,11 +120,11 @@ export function DeliveryCard({
   const actions = PROGRESS_ACTIONS[delivery.status] ?? [];
 
   return (
-    <article className="border-b border-line py-5 last:border-b-0">
+    <article className="rounded-surface border border-line bg-surface p-4 shadow-card sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-body font-semibold text-ink">
+            <h3 className="text-title-sm font-bold leading-tight tracking-[-0.02em] text-forest-700">
               {delivery.destinationOrganisation.name}
             </h3>
             <DeliveryStatusPill status={delivery.status} />
@@ -132,6 +133,9 @@ export function DeliveryCard({
           <p className="mt-1 text-label text-subtle">
             {delivery.reference} ·{' '}
             {delivery.claimedBy ? delivery.claimedBy.fullName : 'No volunteer yet'}
+          </p>
+          <p className="mt-2 max-w-[52ch] text-meta leading-5 text-muted">
+            {deliveryStatusHint(delivery.status)}
           </p>
         </div>
         <p className="text-label text-subtle">{relativeTimeCompact(delivery.updatedAt)}</p>
@@ -196,7 +200,7 @@ export function DeliveryCard({
       ) : null}
 
       {cancelOpen ? (
-        <div className="mt-4 border-t border-vermilion-200 bg-vermilion-50 p-3">
+        <div className="mt-4 rounded-control border border-vermilion-200 bg-vermilion-50 p-3">
           <label
             htmlFor={`cancel-${delivery.id}`}
             className="text-meta font-medium text-vermilion-800"
@@ -251,7 +255,7 @@ export function DeliveryCard({
       ) : null}
 
       <details className="group mt-3 border-t border-line pt-3">
-        <summary className="cursor-pointer select-none text-meta font-medium text-muted hover:text-ink">
+        <summary className="min-h-11 cursor-pointer select-none rounded-control py-3 text-meta font-bold text-forest-700 hover:text-forest-600">
           Delivery history ({delivery.events.length})
         </summary>
         <ol className="mt-3 divide-y divide-line">

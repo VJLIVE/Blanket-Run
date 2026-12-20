@@ -370,7 +370,7 @@ async function main(): Promise<void> {
       status: RequestStatus.ALLOCATED,
       priority: Priority.CRITICAL,
       neededBy: daysFromNow(1),
-      notes: 'Cold weather escalation — outreach team needs blankets tonight.',
+      notes: 'Cold weather escalation - outreach team needs blankets tonight.',
       decidedById: admin.id,
       decidedAt: daysAgo(1, 5),
       allocatedAt: daysAgo(1, 4),
@@ -724,10 +724,10 @@ async function main(): Promise<void> {
   } else {
     console.log('Demo accounts');
     console.log(`  ${adminEmail}      / ${resolvedAdminPassword}      (ADMIN)`);
-    console.log('  north@blanketrun.org      / Centre123!     (COLLECTION_CENTRE — Northside)');
-    console.log('  riverside@blanketrun.org  / Centre123!     (COLLECTION_CENTRE — Riverside)');
-    console.log('  harbour@blanketrun.org    / Shelter123!    (SHELTER — Harbour Light)');
-    console.log('  oakfield@blanketrun.org   / Shelter123!    (SHELTER — Oakfield)');
+    console.log('  north@blanketrun.org      / Centre123!     (COLLECTION_CENTRE - Northside)');
+    console.log('  riverside@blanketrun.org  / Centre123!     (COLLECTION_CENTRE - Riverside)');
+    console.log('  harbour@blanketrun.org    / Shelter123!    (SHELTER - Harbour Light)');
+    console.log('  oakfield@blanketrun.org   / Shelter123!    (SHELTER - Oakfield)');
     console.log('  maya@blanketrun.org       / Volunteer123!  (VOLUNTEER)');
     console.log('  tom@blanketrun.org        / Volunteer123!  (VOLUNTEER)');
     console.log('  aisha@blanketrun.org      / Volunteer123!  (VOLUNTEER)');

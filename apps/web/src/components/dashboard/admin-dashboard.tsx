@@ -15,7 +15,8 @@ import {
   SkeletonRows,
   TextLink,
 } from '@/components/ui';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, relativeTimeCompact } from '@/lib/format';
+import { NextStepPanel } from './next-step';
 import {
   EventsList,
   LowStockList,
@@ -46,10 +47,10 @@ export function AdminDashboard() {
 
   if (loading && !data) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-8" aria-busy="true" aria-label="Loading network overview">
         <PageHeader
-          eyebrow="Network overview"
-          title="Dashboard"
+          eyebrow="Network operations"
+          title="Network overview"
           description="Reading today's requests, supplies and deliveries."
         />
         <div className="grid grid-cols-2 gap-px bg-line md:grid-cols-4">
@@ -69,12 +70,13 @@ export function AdminDashboard() {
     );
   }
 
-  if (error) {
+  if (error && !data) {
     return (
-      <div className="space-y-5">
-        <PageHeader title="Dashboard" />
+      <div className="space-y-6">
+        <PageHeader eyebrow="Network operations" title="Network overview" />
         <Alert>{error}</Alert>
-        <Button variant="secondary" onClick={load}>
+        <Button variant="secondary" onClick={load} loading={loading}>
+          <RefreshCw size={14} aria-hidden="true" />
           Try again
         </Button>
       </div>
@@ -83,22 +85,52 @@ export function AdminDashboard() {
 
   if (!data) return null;
 
+  const next = getNextAction(data);
+
   return (
-    <div className="space-y-10">
+    <div className="space-y-7">
       <PageHeader
-        eyebrow="Network overview"
-        title="Dashboard"
+        eyebrow="Network operations"
+        title="Network overview"
         description="What needs attention today, and what is already moving."
         actions={
           <>
-            <Button variant="secondary" size="sm" onClick={load} loading={loading}>
-              <RefreshCw size={13} aria-hidden="true" />
-              Refresh
-            </Button>
-            <ButtonLink href="/admin/requests" variant="accent" size="sm">
+            <ButtonLink href="/admin/requests" variant="accent" size="lg">
               Review requests
             </ButtonLink>
+            <Button variant="ghost" size="md" onClick={load} loading={loading} aria-label="Refresh network overview">
+              <RefreshCw size={14} aria-hidden="true" />
+              <span className="hidden sm:inline">Refresh</span>
+            </Button>
           </>
+        }
+      />
+
+      {error ? <Alert>{error}</Alert> : null}
+
+      <NextStepPanel
+        title={next.title}
+        body={next.body}
+        href={next.href}
+        label={next.label}
+        aside={
+          <div>
+            <p className="label-caps">Network today</p>
+            <dl className="mt-4 space-y-3">
+              <div className="flex items-baseline justify-between gap-4 border-b border-line pb-2">
+                <dt className="text-meta text-muted">Requests</dt>
+                <dd className="data-number text-title-sm font-bold text-forest-700">{formatNumber(data.requests.total)}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4 border-b border-line pb-2">
+                <dt className="text-meta text-muted">Deliveries</dt>
+                <dd className="data-number text-title-sm font-bold text-forest-700">{formatNumber(data.deliveries.total)}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-meta text-muted">Updated</dt>
+                <dd className="text-meta text-ink">{relativeTimeCompact(data.generatedAt)}</dd>
+              </div>
+            </dl>
+          </div>
         }
       />
 
@@ -106,9 +138,7 @@ export function AdminDashboard() {
         <Metric
           label="Supplies available"
           value={formatNumber(data.inventory.availableUnits)}
-          hint={`${formatNumber(data.inventory.reservedUnits)} promised of ${formatNumber(
-            data.inventory.totalUnits,
-          )} total`}
+          hint={`${formatNumber(data.inventory.reservedUnits)} promised of ${formatNumber(data.inventory.totalUnits)} total`}
         />
         <Metric
           label="Requests waiting"
@@ -138,7 +168,7 @@ export function AdminDashboard() {
       </MetricStrip>
 
       <div className="grid gap-10 lg:grid-cols-12">
-        <div className="space-y-10 lg:col-span-7">
+        <div className="space-y-7 lg:col-span-7">
           <SectionCard
             title="Requests waiting for review"
             description="The oldest requests from shelters."
@@ -160,7 +190,7 @@ export function AdminDashboard() {
           </SectionCard>
         </div>
 
-        <div className="space-y-10 lg:col-span-5">
+        <div className="space-y-7 lg:col-span-5">
           <SectionCard
             title="Running low"
             description="Supplies at or below their alert level."
@@ -184,4 +214,45 @@ export function AdminDashboard() {
       </div>
     </div>
   );
+}
+
+function getNextAction(data: AdminDashboardData) {
+  if (data.requests.PENDING > 0) {
+    return {
+      title: 'Shelter requests need review.',
+      body: `${formatNumber(data.requests.PENDING)} request${data.requests.PENDING === 1 ? '' : 's'} are waiting. Review the details before supplies are promised.`,
+      href: '/admin/requests',
+      label: 'Review requests',
+    };
+  }
+  if (data.deliveries.AVAILABLE > 0) {
+    return {
+      title: 'Ready deliveries need volunteers.',
+      body: `${formatNumber(data.deliveries.AVAILABLE)} delivery${data.deliveries.AVAILABLE === 1 ? '' : 'ies'} can be collected. Check the delivery list and coordinate with volunteers.`,
+      href: '/admin/deliveries',
+      label: 'View deliveries',
+    };
+  }
+  if (data.inventory.lowStockCount > 0) {
+    return {
+      title: 'Some supplies are running low.',
+      body: `${formatNumber(data.inventory.lowStockCount)} supply line${data.inventory.lowStockCount === 1 ? '' : 's'} are at or below their alert level. Ask centres to replenish them.`,
+      href: '/admin/inventory',
+      label: 'Review supplies',
+    };
+  }
+  if (data.deliveries.active > 0) {
+    return {
+      title: 'Deliveries are moving.',
+      body: `${formatNumber(data.deliveries.active)} delivery${data.deliveries.active === 1 ? '' : 'ies'} are in progress. Keep an eye on handovers and completion.`,
+      href: '/admin/deliveries',
+      label: 'Monitor deliveries',
+    };
+  }
+  return {
+    title: 'The network is up to date.',
+    body: 'Nothing is waiting for review right now. You can still check supplies, people and recent activity.',
+    href: '/admin/activity',
+    label: 'View activity',
+  };
 }

@@ -40,6 +40,7 @@ export function UsersManager() {
   const toast = useToast();
   const [users, setUsers] = useState<UserRow[]>([]);
   const [organisations, setOrganisations] = useState<Organisation[]>([]);
+  const [organisationsError, setOrganisationsError] = useState<string | null>(null);
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,12 +58,19 @@ export function UsersManager() {
     return () => window.clearTimeout(timeout);
   }, [searchInput]);
 
-  useEffect(() => {
-    api
-      .getPage<Organisation>('/organisations', { limit: 100, page: 1 })
-      .then((result) => setOrganisations(result.items))
-      .catch(() => undefined);
+  const loadOrganisations = useCallback(async () => {
+    setOrganisationsError(null);
+    try {
+      const result = await api.getPage<Organisation>('/organisations', { limit: 100, page: 1 });
+      setOrganisations(result.items);
+    } catch (caught) {
+      setOrganisationsError(errorMessage(caught));
+    }
   }, []);
+
+  useEffect(() => {
+    void loadOrganisations();
+  }, [loadOrganisations]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -151,6 +159,18 @@ export function UsersManager() {
       />
 
       {error ? <Alert>{error}</Alert> : null}
+      {organisationsError ? (
+        <Alert>
+          Could not load centres and shelters: {organisationsError}{' '}
+          <button
+            type="button"
+            onClick={loadOrganisations}
+            className="ml-1 font-semibold underline underline-offset-2"
+          >
+            Try again
+          </button>
+        </Alert>
+      ) : null}
 
       {selected && form ? (
         <section className="border-t border-line pt-4">

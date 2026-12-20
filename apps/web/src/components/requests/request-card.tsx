@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { RequestRecord } from '@/lib/types';
 import { formatDate, formatDateTime, itemLabel, relativeTimeCompact } from '@/lib/format';
 import { ApiError, api, errorMessage } from '@/lib/api';
+import { requestStatusHint } from '@/lib/status-copy';
 import { useToast } from '@/components/toast';
 import {
   Alert,
@@ -132,17 +133,23 @@ export function RequestCard({
   };
 
   return (
-    <article className="border-b border-line py-5 last:border-b-0">
+    <article className="rounded-surface border border-line bg-surface p-4 shadow-card sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-body font-semibold text-ink">{request.organisation.name}</h3>
+            <h3 className="text-title-sm font-bold leading-tight tracking-[-0.02em] text-forest-700">
+              {mode === 'shelter' ? request.reference : request.organisation.name}
+            </h3>
             <RequestStatusPill status={request.status} />
             <PriorityPill priority={request.priority} />
           </div>
           <p className="mt-1 text-label text-subtle">
-            {request.reference} · {request.organisation.city} · asked{' '}
-            {relativeTimeCompact(request.createdAt)}
+            {mode === 'shelter'
+              ? `${request.organisation.city} · asked ${relativeTimeCompact(request.createdAt)}`
+              : `${request.reference} · ${request.organisation.city} · asked ${relativeTimeCompact(request.createdAt)}`}
+          </p>
+          <p className="mt-2 max-w-[52ch] text-meta leading-5 text-muted">
+            {requestStatusHint(request.status)}
           </p>
         </div>
         {request.neededBy ? (
@@ -171,7 +178,7 @@ export function RequestCard({
                       <span className="block">{itemLabel(item.itemType)}</span>
                       <span className="mt-1 block h-1 w-full max-w-[8rem] bg-sunken">
                         <span
-                          className="block h-full bg-ink"
+                          className="block h-full bg-forest-600"
                           style={{
                             width: `${Math.min(100, (item.allocatedQuantity / item.quantity) * 100)}%`,
                           }}
@@ -270,7 +277,7 @@ export function RequestCard({
       </div>
 
       {rejectOpen ? (
-        <div className="mt-4 border-t border-vermilion-200 bg-vermilion-50 p-3">
+        <div className="mt-4 rounded-control border border-vermilion-200 bg-vermilion-50 p-3">
           <label
             htmlFor={`reject-${request.id}`}
             className="text-meta font-medium text-vermilion-800"
@@ -297,7 +304,7 @@ export function RequestCard({
       ) : null}
 
       {cancelOpen ? (
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-vermilion-200 bg-vermilion-50 px-3 py-2.5">
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-control border border-vermilion-200 bg-vermilion-50 px-3 py-2.5">
           <p className="text-label text-vermilion-800">Cancel this request? This cannot be undone.</p>
           <Button variant="danger" size="sm" loading={busy === 'cancel'} onClick={cancel}>
             Cancel request

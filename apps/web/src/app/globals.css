@@ -20,9 +20,9 @@
 
   h1,
   h2 {
-    font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
@@ -60,7 +60,7 @@
   }
 
   .field-base {
-    @apply w-full border border-control bg-surface px-3 py-2.5 text-base text-ink transition placeholder:text-subtle hover:border-ink focus:border-ink disabled:cursor-not-allowed disabled:bg-sunken/50 disabled:text-subtle sm:text-sm;
+    @apply min-h-11 w-full rounded-control border border-control bg-surface px-3 py-2.5 text-base text-ink transition placeholder:text-subtle hover:border-forest-600 focus:border-forest-600 focus:ring-2 focus:ring-forest-100 disabled:cursor-not-allowed disabled:bg-sunken/50 disabled:text-subtle sm:text-sm;
   }
 
   .field-base[aria-invalid='true'] {
@@ -72,6 +72,10 @@
 
   .label-caps {
     @apply text-label font-medium text-muted;
+  }
+
+  .surface-panel {
+    @apply rounded-surface border border-line bg-surface shadow-card;
   }
 }
 

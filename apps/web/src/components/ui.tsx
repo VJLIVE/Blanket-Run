@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import clsx from 'clsx';
-import { AlertCircle, ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Eye, EyeOff } from 'lucide-react';
 import type { BadgeTone } from '@/lib/status';
 import type { DeliveryStatus, Priority, RequestStatus } from '@/lib/types';
 import { deliveryStatusTone, priorityTone, requestStatusTone } from '@/lib/status';
@@ -12,17 +13,17 @@ export { clsx as cn };
 
 const BUTTON_VARIANTS = {
   primary:
-    'bg-ink text-bone hover:bg-ink/85 active:bg-ink focus-visible:outline-offset-4 disabled:bg-ink/35',
+    'bg-forest-700 text-white hover:bg-forest-600 active:bg-forest-700 focus-visible:outline-offset-4 disabled:bg-forest-700/35',
   secondary:
-    'border border-ink bg-transparent text-ink hover:bg-ink hover:text-bone focus-visible:outline-offset-4 disabled:border-line disabled:text-subtle disabled:hover:bg-transparent disabled:hover:text-subtle',
+    'border border-line bg-surface text-ink hover:border-forest-600 hover:bg-forest-50 focus-visible:outline-offset-4 disabled:border-line disabled:text-subtle disabled:hover:bg-surface disabled:hover:text-subtle',
   accent:
     'bg-vermilion-500 text-ink hover:bg-vermilion-400 active:bg-vermilion-600 focus-visible:outline-offset-4 disabled:bg-vermilion-200',
   ghost:
-    'text-ink hover:bg-sunken active:bg-line/70 focus-visible:outline-offset-4 disabled:text-subtle',
+    'text-forest-700 hover:bg-forest-50 active:bg-forest-100 focus-visible:outline-offset-4 disabled:text-subtle',
   danger:
-    'bg-vermilion-500 text-ink hover:bg-vermilion-400 active:bg-vermilion-600 focus-visible:outline-offset-4 disabled:bg-vermilion-200',
+    'bg-vermilion-700 text-white hover:bg-vermilion-600 active:bg-vermilion-700 focus-visible:outline-offset-4 disabled:bg-vermilion-300',
   'danger-outline':
-    'border border-vermilion-300 bg-transparent text-vermilion-700 hover:bg-vermilion-50 focus-visible:outline-offset-4 disabled:border-line disabled:text-subtle',
+    'border border-vermilion-300 bg-surface text-vermilion-700 hover:bg-vermilion-50 focus-visible:outline-offset-4 disabled:border-line disabled:text-subtle',
 } as const;
 
 const BUTTON_SIZES = {
@@ -50,7 +51,7 @@ export function Button({
       data-size={size}
       disabled={disabled || loading}
       className={clsx(
-        'inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors duration-150 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center whitespace-nowrap rounded-control font-semibold transition-colors duration-150 disabled:cursor-not-allowed',
         BUTTON_VARIANTS[variant],
         BUTTON_SIZES[size],
         className,
@@ -92,7 +93,7 @@ export function ButtonLink({
       href={href}
       data-size={size}
       className={clsx(
-        'inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors duration-150',
+        'inline-flex items-center justify-center whitespace-nowrap rounded-control font-semibold transition-colors duration-150',
         BUTTON_VARIANTS[variant],
         BUTTON_SIZES[size],
         className,
@@ -127,6 +128,35 @@ export function TextLink({
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={clsx('field-base', className)} />;
+}
+
+export function PasswordInput({
+  className,
+  id,
+  ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className="relative">
+      <input
+        {...props}
+        id={id}
+        type={visible ? 'text' : 'password'}
+        className={clsx('field-base pr-11', className)}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((current) => !current)}
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-controls={id}
+        aria-pressed={visible}
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted transition-colors hover:text-ink focus-visible:outline-offset-[-4px]"
+      >
+        {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+      </button>
+    </div>
+  );
 }
 
 export function Select({
@@ -175,7 +205,11 @@ export function Field({
         {required ? <span className="ml-1 text-vermilion-700">*</span> : null}
       </label>
       {children}
-      {hint && !error ? <p className="text-meta leading-5 text-subtle">{hint}</p> : null}
+      {hint && !error ? (
+        <p id={`${htmlFor}-hint`} className="text-meta leading-5 text-subtle">
+          {hint}
+        </p>
+      ) : null}
       {error ? (
         <p id={`${htmlFor}-error`} role="alert" className="text-meta font-medium text-vermilion-700">
           {error}
@@ -201,30 +235,30 @@ export function SectionCard({
   bodyClassName?: string;
 }) {
   return (
-    <section className={clsx('space-y-3', className)}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className={clsx(    'surface-panel p-4 sm:p-5', className)}>
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
         <div className="max-w-2xl">
-          <h2 className="font-sans text-[15px] font-semibold leading-tight text-ink">{title}</h2>
+          <h2 className="text-title-sm font-semibold leading-tight tracking-[-0.02em] text-ink">{title}</h2>
           {description ? <p className="mt-1 text-meta leading-5 text-muted">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
-      <div className={clsx(bodyClassName)}>{children}</div>
+      <div className={clsx('pt-4', bodyClassName)}>{children}</div>
     </section>
   );
 }
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  neutral: 'border-line text-muted',
+  neutral: 'border-line bg-surface text-muted',
   pending: 'border-ochre-100 bg-ochre-50 text-ochre-700',
-  approved: 'border-line bg-transparent text-ink',
-  allocated: 'border-ink bg-ink text-bone',
+  approved: 'border-forest-100 bg-forest-50 text-forest-700',
+  allocated: 'border-forest-700 bg-forest-700 text-white',
   fulfilled: 'border-moss-100 bg-moss-50 text-moss-700',
   rejected: 'border-vermilion-200 bg-vermilion-50 text-vermilion-700',
-  cancelled: 'border-line text-subtle',
+  cancelled: 'border-line bg-sunken/50 text-muted',
   available: 'border-line bg-surface text-ink',
   claimed: 'border-ochre-100 bg-ochre-50 text-ochre-700',
-  transit: 'border-ink bg-surface text-ink',
+  transit: 'border-forest-100 bg-forest-50 text-forest-700',
   low: 'border-line text-subtle',
   normal: 'border-line text-muted',
   high: 'border-ochre-100 bg-ochre-50 text-ochre-700',
@@ -243,7 +277,7 @@ export function Badge({
   return (
     <span
       className={clsx(
-        'inline-flex items-center gap-1.5 whitespace-nowrap border px-1.5 py-0.5 text-label font-medium leading-4',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-label font-semibold leading-4',
         BADGE_TONES[tone],
         className,
       )}
@@ -278,9 +312,9 @@ export function MetricStrip({
   return (
     <dl
       className={clsx(
-        'grid gap-px border-y border-line bg-line',
+        'grid gap-px overflow-hidden rounded-surface border border-line bg-line shadow-card',
         columns === 3
-          ? 'grid-cols-2 md:grid-cols-3 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1'
+          ? 'grid-cols-1 md:grid-cols-3'
           : columns === 2
             ? 'grid-cols-1 md:grid-cols-2'
             : 'grid-cols-2 md:grid-cols-4',
@@ -304,17 +338,17 @@ export function Metric({
   accent?: boolean;
 }) {
   return (
-    <div className="bg-paper px-4 py-4 sm:px-5">
+    <div className="bg-surface px-4 py-4 sm:px-5 sm:py-5">
       <dt className="text-label font-medium text-muted">{label}</dt>
       <dd
         className={clsx(
-          'data-number mt-1.5 text-display-xs font-semibold leading-none tracking-[-0.035em] sm:text-display-md',
-          accent ? 'text-vermilion-600' : 'text-ink',
+          'data-number mt-2 text-display-sm font-bold leading-none tracking-[-0.035em] sm:text-display-md',
+          accent ? 'text-vermilion-700' : 'text-forest-700',
         )}
       >
         {value}
       </dd>
-      {hint ? <p className="mt-1.5 text-meta leading-5 text-muted">{hint}</p> : null}
+      {hint ? <p className="mt-2 text-meta leading-5 text-muted">{hint}</p> : null}
     </div>
   );
 }
@@ -331,19 +365,14 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <header className="flex flex-col gap-5 rounded-surface border border-line bg-surface p-5 shadow-card sm:flex-row sm:items-end sm:justify-between sm:p-6">
       <div className="min-w-0 max-w-3xl">
-        {eyebrow ? (
-          <p className="mb-2 flex items-center gap-2 text-label font-medium text-muted">
-            <span aria-hidden="true" className="h-1.5 w-1.5 bg-vermilion-500" />
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="font-sans text-title font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-display-xs">
+        {eyebrow ? <p className="label-caps">{eyebrow}</p> : null}
+        <h1 className="mt-2 max-w-[22ch] text-display-3xl font-bold leading-[1.05] tracking-[-0.035em] text-ink sm:text-display-4xl">
           {title}
         </h1>
         {description ? (
-          <p className="mt-3 max-w-2xl text-body leading-6 text-muted">{description}</p>
+          <p className="mt-4 max-w-[52ch] text-body leading-6 text-muted">{description}</p>
         ) : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
@@ -365,20 +394,15 @@ export function EmptyState({
   compact?: boolean;
 }) {
   return (
-    <div
-      className={clsx(
-        'text-left',
-        compact ? 'py-5' : 'py-10',
-      )}
-    >
+    <div className={clsx('rounded-control bg-paper/70 p-4 text-left sm:p-5', compact ? 'py-5' : 'py-8')}>
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 text-subtle">
-          {icon ?? <Inbox size={16} aria-hidden="true" />}
-        </span>
+        {icon ? <span className="mt-1 text-subtle">{icon}</span> : null}
         <div>
-          <p className="text-sm font-semibold text-ink">{title}</p>
+          <p className="max-w-[34ch] text-title font-semibold leading-tight tracking-[-0.02em] text-ink">
+            {title}
+          </p>
           {description ? (
-            <p className="mt-1 max-w-xl text-body leading-6 text-muted">{description}</p>
+            <p className="mt-2 max-w-[52ch] text-body leading-6 text-muted">{description}</p>
           ) : null}
           {action ? <div className="mt-4">{action}</div> : null}
         </div>
@@ -402,7 +426,7 @@ export function Alert({
       className={clsx(
         'flex items-start gap-2.5 border px-3 py-2.5 text-body leading-5',
         tone === 'error' && 'border-vermilion-300 bg-vermilion-50 text-vermilion-800',
-        tone === 'info' && 'border-line bg-surface text-ink',
+        tone === 'info' && 'border-forest-100 bg-forest-50 text-forest-700',
         tone === 'success' && 'border-moss-100 bg-moss-50 text-moss-700',
         className,
       )}

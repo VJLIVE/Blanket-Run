@@ -89,9 +89,9 @@ export function formatNumber(value: number): string {
 }
 
 export function formatDate(value?: string | null): string {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month: 'short',
@@ -100,9 +100,9 @@ export function formatDate(value?: string | null): string {
 }
 
 export function formatDateTime(value?: string | null): string {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month: 'short',
@@ -117,9 +117,9 @@ export function formatShortDay(value: string): string {
 }
 
 export function relativeTime(value?: string | null): string {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   const diff = date.getTime() - Date.now();
   const abs = Math.abs(diff);
   const minutes = Math.round(abs / 60000);
@@ -133,9 +133,9 @@ export function relativeTime(value?: string | null): string {
 }
 
 export function relativeTimeCompact(value?: string | null): string {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   const minutes = Math.max(0, Math.round((Date.now() - date.getTime()) / 60000));
   if (minutes < 1) return 'now';
   if (minutes < 60) return `${minutes}m ago`;

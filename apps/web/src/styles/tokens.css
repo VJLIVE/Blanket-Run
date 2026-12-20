@@ -2,24 +2,36 @@
   /* Surfaces */
   --color-bone: #ebebea;
   --color-bone-rgb: 235 235 234;
-  --color-surface: #f7f7f6;
-  --color-surface-rgb: 247 247 246;
-  --color-sunken: #e2e1de;
-  --color-sunken-rgb: 226 225 222;
+  --color-canvas: #f5f2ea;
+  --color-canvas-rgb: 245 242 234;
+  --color-surface: #fffdf8;
+  --color-surface-rgb: 255 253 248;
+  --color-sunken: #e9e4d9;
+  --color-sunken-rgb: 233 228 217;
 
   /* Lines and controls */
-  --color-line: #cfcdc7;
-  --color-line-rgb: 207 205 199;
-  --color-control: #85827c;
-  --color-control-rgb: 133 130 124;
+  --color-line: #d7d2c8;
+  --color-line-rgb: 215 210 200;
+  --color-control: #77766d;
+  --color-control-rgb: 119 118 109;
 
   /* Text */
   --color-ink: #0d0d0d;
   --color-ink-rgb: 13 13 13;
-  --color-muted: #5e5c57;
-  --color-muted-rgb: 94 92 87;
-  --color-subtle: #6b6863;
-  --color-subtle-rgb: 107 104 99;
+  --color-muted: #4b574f;
+  --color-muted-rgb: 75 87 79;
+  --color-subtle: #5d675f;
+  --color-subtle-rgb: 93 103 95;
+
+  /* Community forest */
+  --color-forest-soft: #e8f0e9;
+  --color-forest-soft-rgb: 232 240 233;
+  --color-forest-line: #cbdccc;
+  --color-forest-line-rgb: 203 220 204;
+  --color-forest: #28523d;
+  --color-forest-rgb: 40 82 61;
+  --color-forest-deep: #173a2b;
+  --color-forest-deep-rgb: 23 58 43;
 
   /* Vermilion accent */
   --color-accent-soft: #fbf0ed;
@@ -62,14 +74,15 @@
   --color-complete-strong-rgb: 46 71 47;
 
   /* Type */
-  --font-display: var(--font-fraunces), Georgia, 'Times New Roman', serif;
-  --font-ui: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-ui: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Shape and depth */
-  --radius-control: 0px;
-  --radius-surface: 0px;
-  --shadow-overlay: 0 10px 28px rgb(13 13 13 / 0.14);
+  --radius-control: 6px;
+  --radius-surface: 10px;
+  --shadow-card: 0 2px 8px rgb(31 42 34 / 0.06);
+  --shadow-overlay: 0 12px 32px rgb(13 13 13 / 0.16);
   --focus-ring: #e23d28;
 
   /* Spacing rhythm: 4px base, 16px component, 36px section */

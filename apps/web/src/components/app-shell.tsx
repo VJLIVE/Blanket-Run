@@ -45,6 +45,7 @@ const NAV: Record<Role, NavItem[]> = {
     { href: '/volunteer/tasks', label: 'Find a delivery' },
     { href: '/volunteer/deliveries', label: 'My deliveries' },
     { href: '/volunteer/history', label: 'History' },
+    { href: '/volunteer/profile', label: 'Profile' },
   ],
 };
 
@@ -87,25 +88,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-paper">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-bone"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-control focus:bg-forest-700 focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-white"
       >
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-line bg-paper">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface shadow-sm">
         <div className="mx-auto w-full max-w-ledger px-4 sm:px-6 lg:px-10">
           <div className="flex h-16 items-center justify-between gap-4 lg:h-[72px]">
             <Wordmark href="/dashboard" />
 
             <div className="flex items-center gap-4">
               <div className="hidden text-right md:block">
-                <p className="text-meta font-medium text-ink">{user.fullName}</p>
+                <p className="text-meta font-bold text-ink">{user.fullName}</p>
                 <p className="text-label text-muted">{roleContext}</p>
               </div>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="hidden h-9 items-center border border-line px-3 text-meta font-medium text-muted transition-colors hover:border-ink hover:text-ink md:inline-flex"
+                className="hidden h-10 items-center rounded-control border border-line bg-surface px-3 text-meta font-semibold text-forest-700 transition-colors hover:border-forest-600 hover:bg-forest-50 md:inline-flex"
               >
                 Sign out
               </button>
@@ -114,14 +115,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation"
                 aria-expanded={mobileOpen}
-                className="inline-flex h-11 w-11 items-center justify-center border border-line text-ink transition-colors hover:border-ink lg:hidden"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-line bg-surface text-forest-700 transition-colors hover:border-forest-600 hover:bg-forest-50 lg:hidden"
               >
                 <Menu size={18} aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <nav aria-label="Main" className="hidden pb-1 lg:block">
+          <nav aria-label="Main" className="hidden pb-2 lg:block">
             <ul className="flex items-stretch gap-1">
               {items.map((item) => {
                 const active = isActive(item.href);
@@ -131,15 +132,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
                       className={clsx(
-                        'relative flex h-10 items-center whitespace-nowrap px-3 text-meta font-medium transition-colors',
-                        active ? 'text-ink' : 'text-muted hover:text-ink',
+                        'relative flex h-10 items-center whitespace-nowrap rounded-t-control px-3 text-meta font-semibold transition-colors',
+                        active ? 'bg-forest-50 text-forest-700' : 'text-muted hover:bg-paper hover:text-forest-700',
                       )}
                     >
                       {item.label}
                       {active ? (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-x-3 bottom-0 h-[2px] bg-vermilion-500"
+                          className="absolute inset-x-3 bottom-0 h-[3px] bg-vermilion-500"
                         />
                       ) : null}
                     </Link>
@@ -158,17 +159,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         onClick={(event) => {
           if (event.target === dialogRef.current) setMobileOpen(false);
         }}
-        className="m-0 h-[100dvh] max-h-none w-full max-w-none border-0 bg-paper p-0 lg:hidden"
+        className="m-0 h-[100dvh] max-h-none w-full max-w-none border-0 bg-paper p-0 backdrop:bg-ink/40 lg:hidden"
       >
         <div className="flex min-h-full flex-col">
-          <div className="flex h-16 items-center justify-between border-b border-line px-4">
+          <div className="flex h-16 items-center justify-between border-b border-line bg-surface px-4">
             <Wordmark />
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation"
               autoFocus
-              className="inline-flex h-11 w-11 items-center justify-center border border-line text-ink"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-line text-forest-700"
             >
               <X size={18} aria-hidden="true" />
             </button>
@@ -184,13 +185,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
                       className={clsx(
-                        'flex min-h-[52px] items-center justify-between gap-4 py-3 text-[17px] font-medium transition-colors',
-                        active ? 'text-ink' : 'text-muted',
+                        'flex min-h-[52px] items-center justify-between gap-4 rounded-control px-3 py-3 text-base font-semibold transition-colors',
+                        active ? 'bg-forest-50 text-forest-700' : 'text-muted hover:bg-surface',
                       )}
                     >
                       {item.label}
                       {active ? (
-                        <span aria-hidden="true" className="h-2 w-2 bg-vermilion-500" />
+                        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-vermilion-500" />
                       ) : null}
                     </Link>
                   </li>
@@ -205,7 +206,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={handleLogout}
-              className="mt-4 inline-flex h-11 w-full items-center justify-center border border-ink px-3 text-meta font-medium text-ink"
+              className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-control bg-forest-700 px-3 text-meta font-bold text-white"
             >
               Sign out
             </button>
@@ -220,7 +221,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="mx-auto w-full max-w-ledger px-4 pb-6 sm:px-6 lg:px-10">
+      <footer className="mx-auto w-full max-w-ledger border-t border-line px-4 pb-6 pt-4 sm:px-6 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-2 text-label text-subtle">
           <span>Blanket Run</span>
           <span>{roleContext}</span>

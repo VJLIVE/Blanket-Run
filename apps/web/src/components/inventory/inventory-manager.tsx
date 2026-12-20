@@ -59,6 +59,8 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'centre' }) {
   const [filters, setFilters] = useState({ search: '', itemType: '', availableOnly: false, page: 1 });
   const [organisationFilter, setOrganisationFilter] = useState('');
   const [organisations, setOrganisations] = useState<Organisation[]>([]);
+  const [organisationsLoading, setOrganisationsLoading] = useState(false);
+  const [organisationsError, setOrganisationsError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<InventoryItem | null>(null);
   const [form, setForm] = useState<InventoryFormState>(emptyForm(user?.organisationId ?? ''));
@@ -74,18 +76,28 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'centre' }) {
     return () => window.clearTimeout(timeout);
   }, [searchInput]);
 
-  useEffect(() => {
+  const loadOrganisations = useCallback(async () => {
     if (scope !== 'admin') return;
-    api
-      .getPage<Organisation>('/organisations', {
+    setOrganisationsLoading(true);
+    setOrganisationsError(null);
+    try {
+      const result = await api.getPage<Organisation>('/organisations', {
         type: 'COLLECTION_CENTRE',
         isActive: true,
         limit: 100,
         page: 1,
-      })
-      .then((result) => setOrganisations(result.items))
-      .catch(() => undefined);
+      });
+      setOrganisations(result.items);
+    } catch (caught) {
+      setOrganisationsError(errorMessage(caught));
+    } finally {
+      setOrganisationsLoading(false);
+    }
   }, [scope]);
+
+  useEffect(() => {
+    void loadOrganisations();
+  }, [loadOrganisations]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -240,7 +252,12 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'centre' }) {
               <RefreshCw size={14} aria-hidden="true" />
               Refresh
             </Button>
-            <Button variant="accent" size="sm" onClick={openCreate}>
+            <Button
+              variant="accent"
+              size="sm"
+              onClick={openCreate}
+              disabled={scope === 'admin' && (organisationsLoading || organisations.length === 0)}
+            >
               <Plus size={14} aria-hidden="true" />
               Add supplies
             </Button>
@@ -249,9 +266,23 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'centre' }) {
       />
 
       {error ? <Alert>{error}</Alert> : null}
+      {organisationsError ? (
+        <Alert>
+          Could not load collection centres: {organisationsError}{' '}
+          <button
+            type="button"
+            onClick={loadOrganisations}
+            className="ml-1 font-semibold underline underline-offset-2"
+          >
+            Try again
+          </button>
+        </Alert>
+      ) : scope === 'admin' && !organisationsLoading && organisations.length === 0 ? (
+        <Alert tone="info">Add an active collection centre before recording supplies.</Alert>
+      ) : null}
 
       {formOpen ? (
-        <section className="border-t border-line pt-4">
+        <section className="surface-panel p-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-sans text-title-sm font-semibold leading-tight text-ink">
@@ -363,8 +394,8 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'centre' }) {
         </section>
       ) : null}
 
-      <section className="border-t border-line">
-        <div className="flex flex-wrap items-end gap-3 py-3">
+      <section className="overflow-hidden rounded-surface border border-line bg-surface shadow-card">
+        <div className="flex flex-wrap items-end gap-3 border-b border-line bg-paper p-3 sm:p-4">
           <div className="min-w-[12rem] flex-1">
             <label htmlFor="inventory-search" className="sr-only">
               Search inventory
@@ -421,7 +452,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'centre' }) {
               </Select>
             </div>
           ) : null}
-          <label className="flex h-10 items-center gap-2 border border-line bg-surface px-3 text-meta font-medium text-muted">
+          <label className="flex min-h-11 items-center gap-2 rounded-control border border-line bg-surface px-3 text-meta font-semibold text-muted">
             <input
               type="checkbox"
               checked={filters.availableOnly}
@@ -435,7 +466,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'centre' }) {
         </div>
 
         {loading ? (
-          <div className="py-4">
+          <div className="p-4">
             <SkeletonRows rows={6} />
           </div>
         ) : items.length === 0 ? (
@@ -453,7 +484,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'centre' }) {
           </div>
         ) : (
           <>
-            <ul className="divide-y divide-line md:hidden">
+            <ul className="divide-y divide-line px-3 md:hidden">
               {items.map((item) => (
                 <li key={item.id} className={clsx('py-4', !item.isActive && 'opacity-70')}>
                   <div className="flex items-start justify-between gap-3">
@@ -528,7 +559,7 @@ export function InventoryManager({ scope }: { scope: 'admin' | 'centre' }) {
               ))}
             </ul>
 
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto p-3 md:block">
             <table className="w-full min-w-[52rem] border-collapse">
               <thead>
                 <tr>
