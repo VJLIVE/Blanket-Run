@@ -17,6 +17,10 @@ locals {
     { name = "DATABASE_URL", valueFrom = aws_ssm_parameter.database_url.arn },
     { name = "JWT_ACCESS_SECRET", valueFrom = aws_ssm_parameter.jwt_access_secret.arn },
   ]
+
+  migrate_container_secrets = [
+    { name = "DATABASE_URL", valueFrom = aws_ssm_parameter.database_url.arn },
+  ]
 }
 
 resource "aws_cloudwatch_log_group" "api" {
@@ -143,8 +147,8 @@ resource "aws_ecs_task_definition" "migrate" {
   network_mode             = "awsvpc"
   cpu                      = var.api_cpu
   memory                   = var.api_memory
-  execution_role_arn       = aws_iam_role.ecs_execution.arn
-  task_role_arn            = aws_iam_role.ecs_task.arn
+  execution_role_arn       = aws_iam_role.ecs_migrate_execution.arn
+  task_role_arn            = aws_iam_role.ecs_migrate_task.arn
 
   container_definitions = jsonencode([
     {
@@ -153,8 +157,10 @@ resource "aws_ecs_task_definition" "migrate" {
       essential = true
       command   = ["sh", "-c", "npx prisma migrate deploy"]
 
-      environment = local.api_container_environment
-      secrets     = local.api_container_secrets
+      environment = [
+        { name = "NODE_ENV", value = "production" },
+      ]
+      secrets     = local.migrate_container_secrets
 
       logConfiguration = {
         logDriver = "awslogs"
@@ -209,7 +215,7 @@ resource "aws_ecs_service" "api" {
 
   depends_on = [
     aws_lb_listener.https,
-    aws_iam_role_policy_attachment.ecs_execution_managed,
+    aws_iam_role_policy.ecs_execution_base,
     aws_iam_role_policy.ecs_execution_secrets,
   ]
 }

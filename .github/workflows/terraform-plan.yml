@@ -5,12 +5,15 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   plan:
     name: Plan production infrastructure
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,6 +33,9 @@ jobs:
       - name: Terraform format check
         working-directory: infra/terraform
         run: terraform fmt -check -recursive
+
+      - name: Refresh Cloudflare origin IP ranges
+        run: node infra/terraform/prepare-cloudflare-ips.mjs
 
       - name: Terraform init
         working-directory: infra/terraform
@@ -57,25 +63,6 @@ jobs:
           TF_VAR_web_origin: ${{ vars.PRODUCTION_WEB_URL }}
           TF_VAR_aws_region: ${{ vars.AWS_REGION }}
           TF_VAR_github_repository: ${{ github.repository }}
-        run: terraform plan -input=false -no-color -out=tfplan
-
-      - name: Render plan summary
-        working-directory: infra/terraform
-        run: |
-          terraform show -no-color tfplan > plan.txt
-          {
-            echo "## Terraform plan"
-            echo ""
-            echo '```'
-            cat plan.txt
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload plan artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: prod-terraform-plan
-          path: |
-            infra/terraform/tfplan
-            infra/terraform/plan.txt
-          retention-days: 14
+          TF_VAR_amplify_app_id: ${{ vars.AMPLIFY_APP_ID }}
+          TF_VAR_amplify_branch: ${{ vars.AMPLIFY_BRANCH }}
+        run: terraform plan -input=false -no-color -compact-warnings

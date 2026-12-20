@@ -63,23 +63,55 @@ resource "aws_route_table_association" "private" {
 
 resource "aws_security_group" "alb" {
   name        = "${local.name}-alb"
-  description = "Public HTTP/HTTPS ingress for the API load balancer."
+  description = "HTTP/HTTPS ingress from Cloudflare to the API load balancer."
   vpc_id      = aws_vpc.main.id
 
-  ingress {
-    description = "HTTP"
-    from_port   = 80
-    to_port     = 80
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+  dynamic "ingress" {
+    for_each = var.cloudflare_ipv4_cidrs
+
+    content {
+      description = "HTTP from Cloudflare"
+      from_port   = 80
+      to_port     = 80
+      protocol    = "tcp"
+      cidr_blocks = [ingress.value]
+    }
   }
 
-  ingress {
-    description = "HTTPS"
-    from_port   = 443
-    to_port     = 443
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+  dynamic "ingress" {
+    for_each = var.cloudflare_ipv4_cidrs
+
+    content {
+      description = "HTTPS from Cloudflare"
+      from_port   = 443
+      to_port     = 443
+      protocol    = "tcp"
+      cidr_blocks = [ingress.value]
+    }
+  }
+
+  dynamic "ingress" {
+    for_each = var.cloudflare_ipv6_cidrs
+
+    content {
+      description      = "HTTP from Cloudflare"
+      from_port        = 80
+      to_port          = 80
+      protocol         = "tcp"
+      ipv6_cidr_blocks = [ingress.value]
+    }
+  }
+
+  dynamic "ingress" {
+    for_each = var.cloudflare_ipv6_cidrs
+
+    content {
+      description      = "HTTPS from Cloudflare"
+      from_port        = 443
+      to_port          = 443
+      protocol         = "tcp"
+      ipv6_cidr_blocks = [ingress.value]
+    }
   }
 
   egress {

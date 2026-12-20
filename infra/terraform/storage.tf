@@ -75,4 +75,15 @@ resource "aws_s3_bucket_lifecycle_configuration" "uploads" {
       days_after_initiation = 7
     }
   }
+
+  rule {
+    id     = "expire-noncurrent-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = 90
+    }
+  }
 }

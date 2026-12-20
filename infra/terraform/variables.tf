@@ -67,6 +67,42 @@ variable "web_origin" {
   type        = string
 }
 
+variable "amplify_app_id" {
+  description = "Existing Amplify app ID used to scope the GitHub deploy role."
+  type        = string
+
+  validation {
+    condition     = length(trimspace(var.amplify_app_id)) > 0
+    error_message = "Set amplify_app_id to the existing production Amplify app ID."
+  }
+}
+
+variable "amplify_branch" {
+  description = "Amplify branch that the GitHub deploy role may release."
+  type        = string
+  default     = "main"
+}
+
+variable "cloudflare_ipv4_cidrs" {
+  description = "IPv4 CIDRs fetched from Cloudflare's published IP ranges before planning."
+  type        = set(string)
+
+  validation {
+    condition     = length(var.cloudflare_ipv4_cidrs) > 0
+    error_message = "Refresh Cloudflare's published IPv4 ranges before running Terraform."
+  }
+}
+
+variable "cloudflare_ipv6_cidrs" {
+  description = "IPv6 CIDRs fetched from Cloudflare's published IP ranges before planning."
+  type        = set(string)
+
+  validation {
+    condition     = length(var.cloudflare_ipv6_cidrs) > 0
+    error_message = "Refresh Cloudflare's published IPv6 ranges before running Terraform."
+  }
+}
+
 variable "api_cpu" {
   description = "Fargate task CPU units (256 = 0.25 vCPU)."
   type        = number
@@ -80,7 +116,7 @@ variable "api_memory" {
 }
 
 variable "api_desired_count" {
-  description = "Number of API tasks. Keep at 1 to control cost; migrations run in the container entrypoint."
+  description = "Number of API tasks. Keep at 1 to control cost; CI runs migrations as a one-off task."
   type        = number
   default     = 1
 }

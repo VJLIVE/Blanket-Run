@@ -3,6 +3,17 @@ resource "aws_db_subnet_group" "main" {
   subnet_ids = aws_subnet.private[*].id
 }
 
+resource "aws_db_parameter_group" "main" {
+  name   = "${local.name}-postgres16"
+  family = "postgres16"
+
+  parameter {
+    name         = "rds.force_ssl"
+    value        = "1"
+    apply_method = "immediate"
+  }
+}
+
 resource "aws_db_instance" "main" {
   identifier     = "${local.name}-postgres"
   engine         = "postgres"
@@ -19,6 +30,7 @@ resource "aws_db_instance" "main" {
   password = var.db_password
 
   db_subnet_group_name   = aws_db_subnet_group.main.name
+  parameter_group_name   = aws_db_parameter_group.main.name
   vpc_security_group_ids = [aws_security_group.rds.id]
   publicly_accessible    = false
   multi_az               = false
@@ -38,18 +50,14 @@ resource "aws_db_instance" "main" {
   copy_tags_to_snapshot = true
 }
 
-# The API reads these SecureString values at task start. The values are managed
-# here for a one-shot bootstrap; lifecycle.ignore_changes allows later rotation
-# out-of-band without Terraform overwriting the new secret.
+# ECS reads these SecureString values at task start. Terraform manages the
+# database URL so TLS settings stay current; the JWT value remains rotatable
+# out-of-band.
 resource "aws_ssm_parameter" "database_url" {
   name        = var.database_url_parameter_name
   description = "Blanket Run production DATABASE_URL"
   type        = "SecureString"
-  value       = "postgresql://${var.db_username}:${urlencode(var.db_password)}@${aws_db_instance.main.address}:${aws_db_instance.main.port}/${var.db_name}?schema=public&connection_limit=10"
-
-  lifecycle {
-    ignore_changes = [value]
-  }
+  value       = "postgresql://${var.db_username}:${urlencode(var.db_password)}@${aws_db_instance.main.address}:${aws_db_instance.main.port}/${var.db_name}?schema=public&connection_limit=10&sslmode=require&sslaccept=strict&sslrootcert=/app/prisma/rds-global-bundle.pem"
 }
 
 resource "aws_ssm_parameter" "jwt_access_secret" {

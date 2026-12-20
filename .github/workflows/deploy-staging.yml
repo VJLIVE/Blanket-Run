@@ -70,7 +70,7 @@ jobs:
             echo "VERCEL_TOKEN secret is not configured" >&2
             exit 1
           fi
-          npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" --cwd apps/web
+          npx --yes vercel@latest deploy --target=preview --yes --token "$VERCEL_TOKEN" --cwd apps/web
 
       - name: Wait for staging web health
         env:

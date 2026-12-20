@@ -1,7 +1,7 @@
 # Cloudflare configuration
 
-Cloudflare provides DNS, edge TLS and WAF for both environments. Staging can use
-the same zone with `staging-api` / `staging-app` hostnames.
+Cloudflare is configured manually for DNS, edge TLS and WAF. Staging can use the
+same zone with `staging-api` / `staging-app` hostnames.
 
 ## DNS records
 
@@ -31,10 +31,12 @@ the same zone with `staging-api` / `staging-app` hostnames.
    `POST /api/v1/auth/register` (for example, 20 requests per minute per IP with a
    managed challenge). Do not rate-limit `GET /api/v1/health`.
 3. Enable Bot Fight Mode if it does not interfere with GitHub Actions/Vercel.
-4. Consider restricting the ALB security group to
-   [Cloudflare IP ranges](https://www.cloudflare.com/ips/) and keeping direct
-   ALB access closed. Terraform currently allows 0.0.0.0/0 on 80/443 for
-   simplicity; tighten this once the Cloudflare ranges are stable.
+4. Keep direct ALB access closed. Terraform refreshes the ALB allow-list from
+   Cloudflare's maintained
+   [published IP API](https://api.cloudflare.com/client/v4/ips) before plans.
+   Refresh it before every manual plan/apply and apply the updated rules when
+   Cloudflare changes its ranges. This prevents a hardcoded IP list from going
+   stale; the WAF and rate-limit rules below still need to be enabled manually.
 5. Cache rules:
    - Bypass cache for `api.<domain>/*` so authenticated responses and cookies are
      never cached.
@@ -47,6 +49,7 @@ the same zone with `staging-api` / `staging-app` hostnames.
 
 - Use separate hostnames, Render/Vercel projects, environment variables and
   databases for staging.
+- Staging frontend deployments must use Vercel's Preview target, not Production.
 - Production AWS resources never share credentials with staging.
 - Cloudflare access rules may apply globally; keep the login rate limit per host
   so staging testing cannot lock out production.

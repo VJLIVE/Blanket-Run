@@ -11,6 +11,8 @@ acm_certificate_arn = "arn:aws:acm:ap-south-1:123456789012:certificate/xxxxxxxx-
 public_api_url      = "https://api.blanketrun.example"
 web_origin          = "https://app.blanketrun.example"
 github_repository   = "your-org/blanket-run"
+amplify_app_id      = "replace-with-production-app-id"
+amplify_branch      = "main"
 
 create_github_oidc_provider = true
 
