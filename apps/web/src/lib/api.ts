@@ -1,6 +1,5 @@
 import type { Page, PaginationMeta } from './types';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? '/api/v1';
+import { API_BASE } from './api-config';
 
 export class ApiError extends Error {
   readonly status: number;

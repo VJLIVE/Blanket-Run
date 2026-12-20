@@ -1,6 +1,5 @@
 import type { PublicSummary } from './types';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? '/api/v1';
+import { API_BASE } from './api-config';
 
 let cached: Promise<PublicSummary> | null = null;
 
